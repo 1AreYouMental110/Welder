@@ -148,6 +148,7 @@ local OriginalFPDH = workspace.FallenPartsDestroyHeight
 WeldOffset = CFrame.new(0, 0, 1.3)
 WeldVelocity = Vector3.new(0, 0, 0)
 WeldAnimID = 0
+WeldAnimSpeed = 1
 
 function changeWeldOffset(cfr)
 	WeldOffset = cfr
@@ -160,6 +161,11 @@ end
 function changeWeldAnim(n)
 	WeldAnimID = n
 	if CurrentWeld then CurrentWeld.UpdateAnim() end
+end
+
+function changeWeldAnimSpeed(n)
+	WeldAnimSpeed = n
+	if CurrentWeld then CurrentWeld.UpdateAnimSpeed() end
 end
 
 local ViewPartOnWeld = true
@@ -209,6 +215,7 @@ function LowsUNCWeldTo(Part: BasePart, OverwriteVPOW): any
 			Animation.AnimationId = "rbxassetid://" .. tostring(WeldAnimID)
 			AnimTrack = Animator:LoadAnimation(Animation)
 			AnimTrack:Play()
+			AnimTrack:AdjustSpeed(WeldAnimSpeed)
 		end
 	end
 	function Weld:Enable(toggle)
@@ -269,6 +276,14 @@ function LowsUNCWeldTo(Part: BasePart, OverwriteVPOW): any
 			Animation.AnimationId = "rbxassetid://" .. tostring(WeldAnimID)
 			AnimTrack = Animator:LoadAnimation(Animation)
 			AnimTrack:Play()
+			AnimTrack:AdjustSpeed(WeldAnimSpeed)
+		end
+	end
+
+	function Weld.UpdateAnimSpeed()
+		local Animator = Character:FindFirstChildWhichIsA("Animator", true)
+		if Animator and AnimTrack then
+			AnimTrack:AdjustSpeed(WeldAnimSpeed)
 		end
 	end
 	
@@ -325,6 +340,7 @@ function WeldTo(TargetPart: BasePart, OverwriteVPOW): any
 			Animation.AnimationId = "rbxassetid://" .. tostring(WeldAnimID)
 			AnimTrack = Animator:LoadAnimation(Animation)
 			AnimTrack:Play()
+			AnimTrack:AdjustSpeed(WeldAnimSpeed)
 		end
 	end
 
@@ -375,6 +391,14 @@ function WeldTo(TargetPart: BasePart, OverwriteVPOW): any
 			Animation.AnimationId = "rbxassetid://" .. tostring(WeldAnimID)
 			AnimTrack = Animator:LoadAnimation(Animation)
 			AnimTrack:Play()
+			AnimTrack:AdjustSpeed(WeldAnimSpeed)
+		end
+	end
+
+	function Weld.UpdateAnimSpeed()
+		local Animator = Character:FindFirstChildWhichIsA("Animator", true)
+		if Animator and AnimTrack then
+			AnimTrack:AdjustSpeed(WeldAnimSpeed)
 		end
 	end
 
@@ -536,6 +560,19 @@ local AnimationIDInput = Create("TextBox", {
 })
 AnimationIDInput.FocusLost:Connect(function()
 	changeWeldAnim(tonumber(AnimationIDInput.Text))
+end)
+
+local AnimationSpeedInput = Create("TextBox", {
+	Size = UDim2.new(1, -12, 0.075/6, 0),
+	TextColor3 = mainBorderColor,
+	BackgroundColor3 = darken(1),
+	PlaceholderText = "Input an Animation Speed (optional)",
+	Text = "",
+	TextScaled = true,
+	Parent = WeldingTab
+})
+AnimationSpeedInput.FocusLost:Connect(function()
+	changeWeldAnimSpeed(tonumber(AnimationSpeedInput.Text))
 end)
 
 function createSlider(text, parent, m, mx, default, step, onDrag)
@@ -934,7 +971,7 @@ Create("TextLabel", {
 	Position = UDim2.new(0, 0, 0.7/6, 0),
 	TextColor3 = mainBorderColor,
 	BackgroundColor3 = darken(1),
-	Text = "functions/varaibles available are: changeWeldOffset(CFrame), changeWeldVelocity(Vector3), changeWeldAnim(number), Create(\"ClassName\", {Properties}), darken(number), CreateWeldInput(parent), CreateUnweldButton(parent), createSlider(\"text\", parent, min, max, default, step, onDrag), getPlayerFromText(text), WeldTo(TargetPart, OverwriteViewPartOnWeld), Unweld, CurrentWeld, WeldOffset, WeldVelocity, WeldAnimID, mainBorderColor, and CustomWeldSettings\nyou can use any lua function since this code will just be loadstrung\nIf the code has a loop it will need to return a \"stop\" function",
+	Text = "functions/varaibles available are: changeWeldOffset(CFrame), changeWeldVelocity(Vector3), changeWeldAnim(number), changeWeldAnimSpeed(number), Create(\"ClassName\", {Properties}), darken(number), CreateWeldInput(parent), CreateUnweldButton(parent), createSlider(\"text\", parent, min, max, default, step, onDrag), getPlayerFromText(text), WeldTo(TargetPart, OverwriteViewPartOnWeld), Unweld, CurrentWeld, WeldOffset, WeldVelocity, WeldAnimID, mainBorderColor, and CustomWeldSettings\nyou can use any lua function since this code will just be loadstrung\nIf the code has a loop it will need to return a \"stop\" function",
 	TextScaled = true,
 	Parent = CustomWeldCode
 })
